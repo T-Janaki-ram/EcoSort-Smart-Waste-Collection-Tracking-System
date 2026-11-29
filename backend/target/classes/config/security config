@@ -1,30 +1,32 @@
-Êþº¾   = ~
-       java/lang/Object <init> ()V   @org/springframework/security/crypto/bcrypt/BCryptPasswordEncoder
-      
-  
- 	customize 2()Lorg/springframework/security/config/Customizer;
-       Horg/springframework/security/config/annotation/web/builders/HttpSecurity csrf |(Lorg/springframework/security/config/Customizer;)Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;  
+package com.ecosort.config;
 
-     authorizeHttpRequests  
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
 
-     	httpBasic
-     build ()Ljava/lang/Object;  ! 4org/springframework/security/web/SecurityFilterChain  # java/lang/String % /api/auth/** ' /h2-console/**
- ) *  + , - ‰org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry requestMatchers '([Ljava/lang/String;)Ljava/lang/Object;  / lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizedUrl
- . 1 2 3 	permitAll ()Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;
- ) 5 6  
-anyRequest
- 8 9  : ; < Morg/springframework/security/config/annotation/web/configurers/CsrfConfigurer  disable J()Lorg/springframework/security/config/annotation/web/HttpSecurityBuilder;  > !com/ecosort/config/SecurityConfig Code LineNumberTable LocalVariableTable this #Lcom/ecosort/config/SecurityConfig; passwordEncoder @()Lorg/springframework/security/crypto/password/PasswordEncoder; RuntimeVisibleAnnotations -Lorg/springframework/context/annotation/Bean; securityFilterChain ‚(Lorg/springframework/security/config/annotation/web/builders/HttpSecurity;)Lorg/springframework/security/web/SecurityFilterChain; http JLorg/springframework/security/config/annotation/web/builders/HttpSecurity; 
-Exceptions  N java/lang/Exception MethodParameters lambda$securityFilterChain$2 W(Lorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer;)V TLorg/springframework/security/config/annotation/web/configurers/HttpBasicConfigurer; lambda$securityFilterChain$1 Ž(Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry;)V auth ‹Lorg/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer$AuthorizationManagerRequestMatcherRegistry; lambda$securityFilterChain$0 R(Lorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer;)V OLorg/springframework/security/config/annotation/web/configurers/CsrfConfigurer; 
-SourceFile SecurityConfig.java 6Lorg/springframework/context/annotation/Configuration; TLorg/springframework/security/config/annotation/web/configuration/EnableWebSecurity; BootstrapMethods ` (Ljava/lang/Object;)V b
- = c W X X f
- = g S T T j
- = k P Q Q n
- o p  q r s "java/lang/invoke/LambdaMetafactory 
-metafactory Ì(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodType;Ljava/lang/invoke/MethodHandle;Ljava/lang/invoke/MethodType;)Ljava/lang/invoke/CallSite; InnerClasses  v ^org/springframework/security/config/annotation/web/configurers/AuthorizeHttpRequestsConfigurer *AuthorizationManagerRequestMatcherRegistry 
-AuthorizedUrl  z %java/lang/invoke/MethodHandles$Lookup  | java/lang/invoke/MethodHandles Lookup ! =           ?   /     *· ±    @       
- A        B C    D E  ?   2     »  Y· 	°    @        A        B C   F     G    H I  ?   f     "+º 
-  ¶ º   ¶ º   ¶ W+¶ À  °    @                A       " B C     " J K  L     M O    J   F     G  
- P Q  ?   +      ±    @        A         R  
- S T  ?   U     #*½ "Y$SY&S¶ (À .¶ 0¶ 4À .¶ 0W±    @            A       # U V  
- W X  ?   0     *¶ 7W±    @        A         Y    Z    [ F   
-  \   ]   ^      m  _ a d m  _ e h m  _ i l t     ) u w  . u x  y { } 
+@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .csrf(csrf -> csrf.disable()) // Disable CSRF for REST APIs
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/auth/**", "/h2-console/**").permitAll() // Public routes
+                .anyRequest().permitAll() // Temporary for initial testing, will tighten by role later
+            )
+            .httpBasic(httpBasic -> {}); // Enable basic auth for testing APIs easily
+
+        return http.build();
+    }
+}
