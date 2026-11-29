@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSort - Volunteer Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        forest: { 50: '#f2f7f4', 100: '#d8e8de', 500: '#2d6a4f', 600: '#1b4332', 700: '#0f291e' },
+                        mint: { 500: '#52b788', 400: '#74c69d', 300: '#95d5b2' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-forest-50 text-slate-900 font-sans antialiased min-h-screen flex flex-col justify-between text-base">
+
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+    <header class="sticky top-0 z-40 bg-forest-600 shadow-lg text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-24 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('home')">
+                <div class="w-12 h-12 bg-mint-500 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-hands-holding-child text-2xl"></i>
+                </div>
+                <div>
+                    <span class="text-3xl font-black tracking-tight">Eco<span class="text-mint-400">Sort</span></span>
+                    <p class="text-sm text-mint-200 font-medium uppercase">Volunteer Portal</p>
+                </div>
+            </div>
+
+            <nav class="hidden md:flex items-center space-x-2 text-lg">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-btn px-4 py-2.5 rounded-xl font-bold transition bg-forest-700 text-white shadow-inner"><i class="fa-solid fa-house mr-1.5"></i> Home</button>
+                <button onclick="switchTab('tasks')" id="nav-tasks" class="nav-btn px-4 py-2.5 rounded-xl font-bold transition text-mint-100 hover:bg-forest-700"><i class="fa-solid fa-list-check mr-1.5"></i> Tasks</button>
+                <button onclick="switchTab('guide')" id="nav-guide" class="nav-btn px-4 py-2.5 rounded-xl font-bold transition text-mint-100 hover:bg-forest-700"><i class="fa-solid fa-book-open mr-1.5"></i> Waste Guide</button>
+                <button onclick="switchTab('map')" id="nav-map" class="nav-btn px-4 py-2.5 rounded-xl font-bold transition text-mint-100 hover:bg-forest-700"><i class="fa-solid fa-map-location-dot mr-1.5"></i> Smart Bins</button>
+                <button onclick="switchTab('rankings')" id="nav-rankings" class="nav-btn px-4 py-2.5 rounded-xl font-bold transition text-mint-100 hover:bg-forest-700"><i class="fa-solid fa-trophy mr-1.5"></i> Rankings</button>
+                <button onclick="switchTab('certificates')" id="nav-certificates" class="nav-btn px-4 py-2.5 rounded-xl font-bold transition text-mint-100 hover:bg-forest-700"><i class="fa-solid fa-award mr-1.5"></i> Certificate</button>
+            </nav>
+
+            <div class="flex items-center space-x-4 bg-forest-700 px-5 py-2.5 rounded-2xl border border-forest-500">
+                <div class="w-10 h-10 rounded-full bg-mint-500 flex items-center justify-center font-bold text-white text-lg">VOL</div>
+                <div class="text-left text-sm">
+                    <div id="header-volname" class="font-bold text-white text-base">Volunteer</div>
+                    <div class="text-mint-300 font-semibold"><i class="fa-solid fa-coins text-amber-300 mr-1"></i> <span id="header-vol-points">350</span> Pts</div>
+                </div>
+                <button onclick="logoutVol()" class="ml-2 bg-rose-600 hover:bg-rose-700 text-white text-sm px-3 py-2 rounded-xl"><i class="fa-solid fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+        <!-- HOME -->
+        <section id="view-home" class="view-section space-y-10">
+            <div class="bg-gradient-to-br from-forest-600 to-forest-700 rounded-3xl p-10 sm:p-16 text-white shadow-xl space-y-6">
+                <span class="inline-flex items-center space-x-2 bg-mint-500/30 border border-mint-400/40 px-4 py-1.5 rounded-full text-mint-200 text-sm font-bold uppercase tracking-wider">
+                    <i class="fa-solid fa-id-badge"></i> System ID: <span id="hero-vol-id" class="text-white ml-1 font-mono">vol.1</span>
+                </span>
+                <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-tight">Welcome back, <span id="hero-vol-name" class="text-mint-400">Volunteer</span>!</h1>
+                <p class="text-mint-100 text-xl leading-relaxed max-w-3xl">Participate in community waste drives, apply for your official service certificate, and track your volunteer ranking.</p>
+                <div class="flex flex-wrap gap-5 pt-4">
+                    <button onclick="switchTab('certificates')" class="bg-mint-500 hover:bg-mint-400 text-forest-700 font-black px-8 py-4 rounded-2xl shadow-lg text-lg transition">Apply For Certificate</button>
+                    <button onclick="switchTab('tasks')" class="bg-forest-700 hover:bg-forest-500 border-2 border-mint-400 text-white font-black px-8 py-4 rounded-2xl shadow text-lg transition">View Assistance Tasks</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASKS -->
+        <section id="view-tasks" class="view-section hidden space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-forest-200 pb-6">
+                <div>
+                    <span class="bg-forest-100 text-forest-700 text-sm font-bold px-4 py-1 rounded-full uppercase">Community Service</span>
+                    <h1 class="text-4xl font-black text-slate-900 mt-2">Volunteer Tasks Dashboard</h1>
+                    <p class="text-slate-700 text-lg">First volunteer to mark a task as <strong>Completed ✅</strong> claims +50 points!</p>
+                </div>
+            </div>
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-forest-100 space-y-6">
+                <h3 class="text-2xl font-black text-slate-900 border-b pb-4">Assistance Tasks Queue</h3>
+                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b text-xs font-bold text-slate-500 uppercase bg-slate-50"><th class="p-4">ID</th><th class="p-4">Location</th><th class="p-4">Category</th><th class="p-4">Priority</th><th class="p-4">Status</th><th class="p-4 text-right">Update Status</th></tr></thead><tbody id="vol-tasks-table" class="text-base divide-y text-slate-800"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- WASTE GUIDE -->
+        <section id="view-guide" class="view-section hidden space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3"><h2 class="text-4xl font-black text-slate-900">Intelligent Waste Guide</h2></div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border"><input type="text" id="guide-search-input" oninput="filterGuideItems()" placeholder="Search guide items..." class="w-full px-5 py-4 rounded-2xl border text-lg font-medium"></div>
+            <div id="guide-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- SMART BINS MAP -->
+        <section id="view-map" class="view-section hidden space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3"><h2 class="text-4xl font-black text-slate-900">Smart Bins Map</h2></div>
+            <div class="bg-white p-4 rounded-3xl shadow-sm border overflow-hidden"><iframe class="w-full h-[500px] rounded-2xl border-0 shadow-inner" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3887.997541243756!2d80.2337!3d13.0827!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTPCsDA0JzU3LjciTiA4MBKwMTQnMDEuMyJF!5e0!3m2!1sen!2sin!4v1650000000000!5m2!1sen!2sin" allowfullscreen="" loading="lazy"></iframe></div>
+        </section>
+
+        <!-- VOLUNTEER RANKINGS -->
+        <section id="view-rankings" class="view-section hidden space-y-8">
+            <div class="bg-gradient-to-r from-forest-600 to-forest-700 rounded-3xl p-8 text-white shadow-xl flex items-center justify-between">
+                <div><h3 class="text-3xl font-black">Volunteer Rankings</h3></div>
+                <div class="bg-forest-700 px-8 py-5 rounded-2xl text-center border"><div class="text-xs font-bold text-mint-300 uppercase">My Points</div><div id="ranking-my-points" class="text-3xl font-black text-amber-300">350 Pts</div></div>
+            </div>
+            <div class="bg-white p-8 rounded-3xl shadow-sm border space-y-6">
+                <h3 class="text-2xl font-black text-slate-900 border-b pb-4">Volunteer Leaderboard</h3>
+                <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b text-xs font-bold text-slate-500 uppercase bg-slate-50"><th class="p-4">Rank</th><th class="p-4">Volunteer Name</th><th class="p-4 text-right">Points</th></tr></thead><tbody id="member-leaderboard-table" class="text-base divide-y text-slate-800"></tbody></table></div>
+            </div>
+        </section>
+
+        <!-- CERTIFICATE APPLICATION & DISPLAY -->
+        <section id="view-certificates" class="view-section hidden space-y-8">
+            <div class="text-center max-w-3xl mx-auto space-y-3">
+                <h2 class="text-4xl font-black text-slate-900">Volunteer Service Certificate Section</h2>
+            </div>
+            
+            <div id="cert-application-container" class="bg-white p-8 sm:p-12 rounded-3xl shadow-sm border max-w-2xl mx-auto space-y-6">
+                <form id="certRequestForm" onsubmit="submitCertRequest(event)" class="space-y-5">
+                    <div><label class="block text-sm font-bold text-slate-800 uppercase mb-2">Full Name</label><input type="text" id="certReqName" required class="w-full px-5 py-3.5 rounded-xl border bg-slate-50" readonly></div>
+                    <div><label class="block text-sm font-bold text-slate-800 uppercase mb-2">System ID</label><input type="text" id="certReqId" required class="w-full px-5 py-3.5 rounded-xl border bg-slate-50" readonly></div>
+                    <div><label class="block text-sm font-bold text-slate-800 uppercase mb-2">Service Duration</label><input type="text" id="certReqDuration" required placeholder="e.g. 4 Months" class="w-full px-5 py-3.5 rounded-xl border"></div>
+                    <div><label class="block text-sm font-bold text-slate-800 uppercase mb-2">Contributions</label><textarea id="certReqReason" rows="3" required placeholder="Describe your service..." class="w-full px-5 py-3.5 rounded-xl border"></textarea></div>
+                    <button type="submit" class="w-full bg-forest-600 hover:bg-forest-700 text-white font-black py-4 rounded-2xl shadow">Submit Request to Admin</button>
+                </form>
+                <div id="cert-pending-notice" class="hidden p-4 bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl text-center font-bold text-sm">Request submitted! Waiting for Admin approval.</div>
+            </div>
+
+            <!-- GENERATED CERTIFICATE BOX -->
+            <div id="generated-certificate-box" class="hidden bg-white p-10 sm:p-14 rounded-3xl shadow-xl border-4 border-forest-600 max-w-3xl mx-auto text-center space-y-6">
+                <div class="w-20 h-20 bg-forest-600 text-white rounded-full flex items-center justify-center mx-auto text-3xl font-bold"><i class="fa-solid fa-leaf"></i></div>
+                <h3 class="text-3xl font-black text-forest-700 uppercase">Certificate of Appreciation</h3>
+                <p class="text-slate-600 text-sm">This certificate is proudly presented to</p>
+                <h2 id="cert-volunteer-name" class="text-4xl font-black text-slate-900 border-b-2 pb-3 inline-block px-8">Volunteer Name</h2>
+                <p class="text-slate-600 text-sm max-w-xl mx-auto">For outstanding dedication and active volunteer service in community waste management, environmental sanitation drives, and sustainability initiatives.</p>
+                <div class="flex justify-center space-x-6 text-sm text-slate-500 font-mono pt-4 border-t">
+                    <div>System ID: <span id="cert-volunteer-id" class="font-bold">vol.1</span></div> • 
+                    <div>Duration: <span id="cert-volunteer-duration" class="font-bold">4 Months</span></div> • 
+                    <div>Total Points: <span id="cert-volunteer-points" class="font-black text-amber-600">0 Pts</span></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-forest-700 text-white mt-16 border-t border-forest-500">
+        <div class="max-w-7xl mx-auto px-4 py-8 flex items-center justify-between"><span class="text-xl font-bold">EcoSort Volunteer Portal</span><button onclick="logoutVol()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-6 py-3 rounded-2xl">Logout</button></div>
+    </footer>
+
+    <script>
+        const wasteDatabase = [
+            { id: 1, name: "Banana Peel", category: "Wet/Compost", bin: "Green Bin", icon: "🍌", precautions: "Wash hands thoroughly after handling." },
+            { id: 2, name: "PET Water Bottle", category: "Plastic", bin: "Blue Bin", icon: "🥤", precautions: "Rinse clean and crush flat." }
+        ];
+        let volPoints = 350;
+        let currentVolId = "sai.11"; // Default fallback
+        let currentVolName = "sai";
+
+        function getStoredTasks() { const s = localStorage.getItem("ecoSortCleaningRequests"); return s ? JSON.parse(s) : []; }
+        function saveStoredTasks(t) { localStorage.setItem("ecoSortCleaningRequests", JSON.stringify(t)); }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('bg-forest-700', 'text-white', 'shadow-inner'));
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) activeBtn.classList.add('bg-forest-700', 'text-white', 'shadow-inner');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (tabId === 'guide') renderGuideGrid(wasteDatabase);
+            if (tabId === 'rankings') renderMemberLeaderboard();
+            if (tabId === 'certificates') checkCertificateStatus();
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'px-6 py-4 rounded-2xl shadow-xl text-white text-base font-bold bg-forest-600 border flex items-center space-x-3';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-mint-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        function loadVolData() {
+            // Retrieve accounts to find the correct volunteer profile instead of letting admin id overwrite
+            let accounts = JSON.parse(localStorage.getItem("ecoSortAllAccounts") || "[]");
+            let volAcc = accounts.find(a => a.role.toLowerCase() === 'volunteer');
+
+            currentVolId = volAcc ? volAcc.systemId : (localStorage.getItem("ecoSortSystemId") || "sai.11");
+            currentVolName = volAcc ? volAcc.name : (localStorage.getItem("ecoSortVolName") || localStorage.getItem("ecoSortStaffName") || "sai");
+
+            // Ensure we store it securely for session mapping
+            localStorage.setItem("ecoSortVolSystemId", currentVolId);
+
+            volPoints = parseInt(localStorage.getItem(`ecoPoints_${currentVolId}`) || "350");
+
+            document.getElementById("header-volname").innerText = currentVolName;
+            document.getElementById("hero-vol-name").innerText = currentVolName;
+            document.getElementById("hero-vol-id").innerText = currentVolId;
+            document.getElementById("header-vol-points").innerText = volPoints.toLocaleString();
+            document.getElementById("ranking-my-points").innerText = `${volPoints.toLocaleString()} Pts`;
+
+            document.getElementById("certReqName").value = currentVolName;
+            document.getElementById("certReqId").value = currentVolId;
+
+            renderTasksTable();
+            renderGuideGrid(wasteDatabase);
+            checkCertificateStatus();
+        }
+
+        function logoutVol() { 
+            localStorage.removeItem("ecoSortVolName"); 
+            localStorage.removeItem("ecoSortVolSystemId");
+            window.location.href = "../login.html"; 
+        }
+
+        function updateTaskStatus(taskId, newStatus) {
+            let tasks = getStoredTasks();
+            let t = tasks.find(x => x.id === parseInt(taskId));
+
+            if (t) {
+                if (newStatus === "COMPLETED" && !t.completedBy) {
+                    t.completedBy = currentVolId;
+                    t.completedByName = currentVolName;
+                    volPoints += 50;
+                    localStorage.setItem(`ecoPoints_${currentVolId}`, volPoints);
+                    document.getElementById("header-vol-points").innerText = volPoints.toLocaleString();
+                    showToast(`Task #${taskId} completed! Claimed +50 Points.`);
+                }
+                t.status = newStatus;
+                saveStoredTasks(tasks);
+                renderTasksTable();
+            }
+        }
+
+        function renderTasksTable() {
+            const tasks = getStoredTasks();
+            const tbody = document.getElementById('vol-tasks-table');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            tasks.forEach(t => {
+                let badge = t.status === "COMPLETED" ? `<span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">COMPLETED ✅ (${t.completedByName || 'Claimed'})</span>` : '<span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">ACTIVE ⏳</span>';
+                tbody.innerHTML += `<tr class="border-b"><td class="p-4 font-black">#${t.id}</td><td class="p-4 font-semibold">${t.location}</td><td class="p-4">${t.category}</td><td class="p-4">${t.priority}</td><td class="p-4">${badge}</td><td class="p-4 text-right"><select onchange="updateTaskStatus(${t.id}, this.value)" class="text-xs font-bold px-3 py-2 rounded-xl border bg-white"><option value="SUBMITTED" ${t.status=='SUBMITTED'?'selected':''}>Submitted</option><option value="IN_PROGRESS" ${t.status=='IN_PROGRESS'?'selected':''}>In Progress</option><option value="COMPLETED" ${t.status=='COMPLETED'?'selected':''}>Completed ✅</option></select></td></tr>`;
+            });
+        }
+
+        function renderGuideGrid(items) {
+            const grid = document.getElementById('guide-grid');
+            if (!grid) return;
+            grid.innerHTML = "";
+            items.forEach(i => {
+                grid.innerHTML += `<div class="bg-white p-7 rounded-3xl shadow-sm border space-y-3"><div class="flex items-center space-x-4"><span class="text-4xl">${i.icon}</span><h4 class="font-black text-xl text-slate-900">${i.name}</h4></div><p class="text-sm font-bold text-slate-800">${i.bin}</p><p class="text-xs text-rose-800 bg-rose-50 p-3 rounded-xl border"><strong>Safety:</strong> ${i.precautions}</p></div>`;
+            });
+        }
+
+        function filterGuideItems() {
+            const query = document.getElementById('guide-search-input').value.toLowerCase();
+            renderGuideGrid(wasteDatabase.filter(i => i.name.toLowerCase().includes(query)));
+        }
+
+        function submitCertRequest(e) {
+            e.preventDefault();
+            const name = document.getElementById('certReqName').value;
+            const systemId = document.getElementById('certReqId').value;
+            const duration = document.getElementById('certReqDuration').value;
+            const reason = document.getElementById('certReqReason').value;
+
+            let requests = JSON.parse(localStorage.getItem("ecoSortCertRequests") || "[]");
+            
+            // Remove existing requests for this ID to allow clean re-submitting if needed
+            requests = requests.filter(r => r.systemId !== systemId);
+
+            requests.push({ id: requests.length + 1, name, systemId, duration, reason, status: 'PENDING' });
+            localStorage.setItem("ecoSortCertRequests", JSON.stringify(requests));
+            
+            document.getElementById('certRequestForm').classList.add('hidden');
+            document.getElementById('cert-pending-notice').classList.remove('hidden');
+            showToast("Certificate application submitted to Admin!");
+        }
+
+        function checkCertificateStatus() {
+            let requests = JSON.parse(localStorage.getItem("ecoSortCertRequests") || "[]");
+            
+            // Find request matching current volunteer ID or name
+            let myReq = requests.find(r => r.systemId === currentVolId || r.name.toLowerCase() === currentVolName.toLowerCase());
+            
+            const isApproved = (myReq && myReq.status === 'APPROVED') || (localStorage.getItem(`certApproved_${currentVolId}`) === "true");
+            const duration = (myReq ? myReq.duration : null) || localStorage.getItem(`certDuration_${currentVolId}`) || "4 Months";
+
+            if (isApproved) {
+                document.getElementById('cert-application-container').classList.add('hidden');
+                document.getElementById('generated-certificate-box').classList.remove('hidden');
+                document.getElementById('cert-volunteer-name').innerText = currentVolName;
+                document.getElementById('cert-volunteer-id').innerText = currentVolId;
+                document.getElementById('cert-volunteer-duration').innerText = duration;
+                document.getElementById('cert-volunteer-points').innerText = `${volPoints.toLocaleString()} Pts`;
+            } else if (myReq && myReq.status === 'PENDING') {
+                document.getElementById('certRequestForm').classList.add('hidden');
+                document.getElementById('cert-pending-notice').classList.remove('hidden');
+            } else {
+                document.getElementById('certRequestForm').classList.remove('hidden');
+                document.getElementById('cert-pending-notice').classList.add('hidden');
+                document.getElementById('generated-certificate-box').classList.add('hidden');
+            }
+        }
+
+        function renderMemberLeaderboard() {
+            let accounts = JSON.parse(localStorage.getItem("ecoSortAllAccounts") || "[]").filter(a => a.role.toLowerCase() === 'volunteer');
+            if (accounts.length === 0) accounts = [{ name: currentVolName, systemId: currentVolId }];
+            const tbody = document.getElementById('member-leaderboard-table');
+            if (!tbody) return;
+            tbody.innerHTML = "";
+            accounts.forEach((m, idx) => {
+                tbody.innerHTML += `<tr class="border-b"><td class="p-4 font-bold">#${idx + 1}</td><td class="p-4 font-bold text-slate-900">${m.name} <span class="text-xs text-slate-400 font-mono">(${m.systemId})</span></td><td class="p-4 text-right font-black text-amber-600 text-lg">${volPoints} Pts</td></tr>`;
+            });
+        }
+
+        window.onload = loadVolData;
+    </script>
+</body>
+</html>
